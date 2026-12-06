@@ -1,4 +1,4 @@
-# 🏠 Inventario Casa v2.5.5
+# 🏠 Inventario Casa v2.5.6
 
 🇮🇹 **Italiano** | 🇬🇧 [English](README_EN.md)
 
@@ -168,6 +168,13 @@ Non utilizza:
 Le operazioni vengono eseguite quando richieste dall'utente.
 
 ## 📋 Cronologia delle versioni
+
+### 2.5.6 — Salvataggio e ricerca per numero
+
+- Dopo il salvataggio, il popup permette di inserire un altro elemento, tornare all’inventario o aggiungere subito le foto.
+- Se si continua con un nuovo inserimento, il modulo conserva la tipologia selezionata.
+- Nelle serie di fumetti e nelle testate delle riviste, Cerca numero trova le edizioni corrispondenti all’interno della raccolta.
+- Su smartphone, il pulsante di chiusura della scheda Foto rimane accessibile sopra la barra di ricerca.
 
 ### 2.5.4 — Riapertura tipologie e ricerca
 

@@ -84,7 +84,32 @@ button.small{padding:6px 8px;font-size:.8rem}
 .type-panel.collapsed .type-panel-body{display:none}
 .type-add{width:100%;margin-top:4px}
 .dialog-danger{margin-right:auto}
+.item-saved-dialog {
+  box-sizing:border-box;
+  width:min(440px,calc(100% - 24px));
+  max-height:calc(100dvh - 24px);
+  padding:20px;
+  color:var(--text);
+  background:var(--ha-card-background,var(--panel));
+  border:1px solid var(--border);
+  border-radius:16px;
+  box-shadow:0 12px 40px #0007;
+}
+.item-saved-dialog::backdrop {background:#0009}
+.item-saved-dialog h2 {margin:0 0 8px}
+.item-saved-dialog p {margin:0 0 16px}
+.item-saved-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:8px;
+}
+@media(max-width:520px) {
+  .item-saved-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .item-saved-actions button[value="another"] {grid-column:1/-1}
+}
 .dialogbg{display:none;position:fixed;inset:0;background:#000a;align-items:center;justify-content:center;padding:14px;z-index:30}.dialogbg.show{display:flex}
+#editDlg{z-index:110}
 .dialog{width:min(820px,100%);max-height:93vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:15px}
 .fieldrow{display:grid;grid-template-columns:1.2fr .85fr auto auto auto auto;gap:6px;align-items:center;margin-bottom:7px}
 .fieldrow.inactive{opacity:.5}.fieldrow .options{grid-column:1/-1}
@@ -1252,6 +1277,17 @@ textarea:focus{
 .item-subgroup:not(.collapsed)>.item-subgroup-head .item-group-count{color:#fff;font-weight:800}
 .item-subgroup:not(.collapsed)>.item-subgroup-head .item-subgroup-arrow{color:var(--accent-cyan)}
 .item-subgroup:not(.collapsed)>.item-subgroup-body{border-left-color:rgba(55,224,239,.58);background:rgba(5,12,22,.16)}
+.subgroup-issue-filter {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px;
+  margin-bottom:10px;
+}
+.subgroup-issue-filter input {
+  flex:1 1 11rem;
+  min-width:0;
+}
 @media(max-width:640px){.item-subgroup{margin-left:10px;margin-right:2px}.item-subgroup-head{min-height:46px}.item-subgroup:not(.collapsed)>.item-subgroup-body{padding-left:10px}}
 
 .item-preview-dialog{max-width:640px}

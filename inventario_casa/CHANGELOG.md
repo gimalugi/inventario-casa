@@ -1,3 +1,19 @@
+## 2.5.6
+
+### Italiano
+
+- Dopo il salvataggio, il popup permette di inserire un altro elemento, tornare all’inventario o aggiungere subito le foto.
+- Se si continua con un nuovo inserimento, il modulo conserva la tipologia selezionata.
+- Nelle serie di fumetti e nelle testate delle riviste, Cerca numero trova le edizioni corrispondenti all’interno della raccolta.
+- Su smartphone, il pulsante di chiusura della scheda Foto rimane accessibile sopra la barra di ricerca.
+
+### English
+
+- After saving, the dialog lets you add another item, return to the inventory, or add photos immediately.
+- When adding another item, the form keeps the selected item type.
+- In comic series and magazine titles, Find issue returns matching editions within that collection.
+- On mobile, the photo sheet’s close button stays accessible above the search bar.
+
 ## 2.5.5
 
 ### Italiano

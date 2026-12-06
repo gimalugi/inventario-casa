@@ -204,7 +204,7 @@
     </div>
 
     <div id="add-photos" class="tab">
-      <div class="notice" data-i18n="photos_after_save">Le foto si possono caricare subito dopo aver salvato l'elemento. Il programma aprirà automaticamente la scheda completa.</div>
+      <div class="notice" data-i18n="photos_after_save">Dopo il salvataggio, scegli Aggiungi foto per caricarle subito.</div>
     </div>
 
     <div id="add-notes" class="tab">
@@ -215,7 +215,7 @@
       </div>
     </div>
 
-    <div class="savebar"><button data-i18n="save_item" onclick="createItem()">Salva elemento</button></div>
+    <div class="savebar"><button id="createItemBtn" type="button" data-i18n="save_item" onclick="createItem()">Salva elemento</button></div>
     </div>
   </div>
 
@@ -493,6 +493,16 @@
   </div>
 </div>
 
+
+<dialog id="itemSavedDlg" class="item-saved-dialog" aria-labelledby="itemSavedTitle" aria-describedby="itemSavedQuestion">
+  <h2 id="itemSavedTitle" data-i18n="item_saved">Elemento salvato</h2>
+  <p id="itemSavedQuestion" data-i18n="add_another_question">Vuoi inserirne un altro?</p>
+  <form method="dialog" class="item-saved-actions">
+    <button value="inventory" class="secondary" data-i18n="back_to_inventory">Torna all’inventario</button>
+    <button value="photos" class="secondary" data-i18n="saved_add_photo">Aggiungi foto</button>
+    <button value="another" data-i18n="add_another_item" autofocus>Inserisci un altro</button>
+  </form>
+</dialog>
 
 <div id="viewDlg" class="dialogbg" onclick="if(event.target===this) closeItemPreview()">
   <div class="dialog item-preview-dialog">

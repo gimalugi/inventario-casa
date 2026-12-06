@@ -320,6 +320,7 @@ def create_inventory_blueprint(*, db):
     def api_inventory_subgroup_items():
         q=request.args.get("q","").strip()
         subgroup_key=request.args.get("subgroup_key","").strip()
+        issue_number = request.args.get("issue_number", "").strip()
         try:
             type_id=int(request.args.get("type_id","0")); offset=max(0,int(request.args.get("offset","0")))
         except (TypeError,ValueError):
@@ -338,6 +339,20 @@ def create_inventory_blueprint(*, db):
             else:
                 where_sql=append_inventory_condition(where_sql,"TRIM(COALESCE(cv.value,''))=?")
                 extra=[subgroup_key]
+            if issue_number:
+                where_sql = append_inventory_condition(where_sql, """
+                    EXISTS (
+                        SELECT 1
+                        FROM item_custom_values issue
+                        JOIN type_fields field ON field.id=issue.field_id
+                        WHERE issue.item_id=i.id
+                          AND field.type_id=i.item_type_id
+                          AND field.active=1
+                          AND LOWER(TRIM(field.label)) IN ('numero', 'number')
+                          AND TRIM(issue.value)=? COLLATE NOCASE
+                    )
+                """)
+                extra.append(issue_number)
             base=" FROM items i LEFT JOIN item_custom_values cv ON cv.item_id=i.id AND cv.field_id=? "
             all_params=[fid,*params,*extra]
             total=conn.execute("SELECT COUNT(*)"+base+where_sql,all_params).fetchone()[0]

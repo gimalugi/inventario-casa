@@ -1,4 +1,4 @@
-# 🏠 Inventario Casa v2.5.5
+# 🏠 Inventario Casa v2.5.6
 
 🇮🇹 [Italiano](README.md) | 🇬🇧 **English**
 
@@ -162,6 +162,13 @@ It does not use:
 Operations are performed when requested by the user.
 
 ## 📋 Version history
+
+### 2.5.6 — Save flow and issue search
+
+- After saving, the dialog lets you add another item, return to the inventory, or add photos immediately.
+- When adding another item, the form keeps the selected item type.
+- In comic series and magazine titles, Find issue returns matching editions within that collection.
+- On mobile, the photo sheet’s close button stays accessible above the search bar.
 
 ### 2.5.4 — Reopening item types and search
 

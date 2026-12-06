@@ -401,6 +401,8 @@ async function loadInventoryGroups(){
   S.subgroupItems={};
   S.subgroupHasMore={};
   S.subgroupOffsets={};
+  S.subgroupFilters={};
+  S.subgroupRequests={};
   S.items=[];
 }
 
@@ -490,6 +492,8 @@ async function load(){
   S.subgroupItems={};
   S.subgroupHasMore={};
   S.subgroupOffsets={};
+  S.subgroupFilters={};
+  S.subgroupRequests={};
   S.items=[];
   S.page_size=getPageSize();
   await loadInventoryGroups();
@@ -640,10 +644,14 @@ async function toggleSubgroup(btn){
   const tk=el.dataset.typeKey, sk=el.dataset.subgroupKey, collapsed=el.classList.toggle('collapsed');
   localStorage.setItem(subgroupStorageKey(tk,sk),collapsed?'1':'0');
   const ck=subgroupCacheKey(tk,sk);
-  if(!collapsed && !(S.subgroupItems[ck]||[]).length) await loadSubgroupPage(tk,sk,true);
+  if(!collapsed && !Object.hasOwn(S.subgroupItems,ck)) await loadSubgroupPage(tk,sk,true);
 }
-async function loadSubgroupPage(typeKey,subKey,reset=false,requestedOffset=null){
+async function loadSubgroupPage(typeKey,subKey,reset=false,requestedOffset=null,requestedIssue=null){
   const ck=subgroupCacheKey(typeKey,subKey);
+  const requests=S.subgroupRequests;
+  if(reset && requestedIssue===null && requests[ck]) return;
+
+  const issue=requestedIssue ?? S.subgroupFilters[ck]?.issue ?? '';
   const pageSize=S.page_size||50;
   const current=Number(S.subgroupOffsets?.[ck]||0);
 
@@ -660,15 +668,24 @@ async function loadSubgroupPage(typeKey,subKey,reset=false,requestedOffset=null)
   });
 
   if(q)p.set('q',q);
+  if(issue)p.set('issue_number',issue);
 
-  const d=await api('api/inventory-subgroup-items?'+p.toString());
+  const request=Symbol();
+  requests[ck]=request;
+  try{
+    const d=await api('api/inventory-subgroup-items?'+p.toString());
+    if(S.subgroupRequests!==requests || requests[ck]!==request) return;
 
-  S.subgroupItems[ck]=d.items||[];
-  S.subgroupOffsets[ck]=Number(d.offset??offset);
-  S.subgroupHasMore[ck]=!!d.has_more;
+    S.subgroupItems[ck]=d.items||[];
+    S.subgroupOffsets[ck]=Number(d.offset??offset);
+    S.subgroupHasMore[ck]=!!d.has_more;
+    S.subgroupFilters[ck]=issue ? {issue,total:Number(d.total||0)} : null;
 
-  rebuildVisibleItems();
-  renderInventory();
+    rebuildVisibleItems();
+    renderInventory();
+  }finally{
+    if(requests[ck]===request) delete requests[ck];
+  }
 }
 
 async function loadMoreSubgroup(typeKey,subKey,event){
@@ -734,15 +751,55 @@ function renderSubgroupLoadMore(typeKey,subKey,loaded,total){
   </div>`;
 }
 
+async function filterSubgroupIssues(event,clear=false){
+  event.preventDefault();
+  const form=event.target.closest('.subgroup-issue-filter');
+  const group=form.closest('.item-subgroup');
+  const {typeKey,subgroupKey}=group.dataset;
+  const issue=clear ? '' : form.elements.issue_number.value.trim();
+  try{
+    await loadSubgroupPage(typeKey,subgroupKey,true,null,issue);
+    const refreshed=[...$('items').querySelectorAll('.item-subgroup')].find(
+      element=>element.dataset.typeKey===typeKey && element.dataset.subgroupKey===subgroupKey
+    );
+    refreshed?.querySelector('[name="issue_number"]')?.focus({preventScroll:true});
+  }catch(e){
+    alert(e.message);
+  }
+}
+
 function renderTypeSubgroups(typeKey){
   const subs=S.subgroups[typeKey];
   if(subs===undefined){setTimeout(()=>loadSubgroups(typeKey),0);return `<div class="inventory-loader">${t('loading_subgroups')}</div>`;}
   if(subs===null)return null;
   if(!subs.length)return `<div class="empty">${t('no_items')}</div>`;
-  return subs.map(g=>{const sk=String(g.subgroup_key),ck=subgroupCacheKey(typeKey,sk),items=S.subgroupItems[ck]||[],total=Number(g.item_count||0),collapsed=isSubgroupCollapsed(typeKey,sk);
-    const body=items.length?items.map(renderItemRow).join('')+renderSubgroupLoadMore(typeKey,sk,items.length,total):`<div class="inventory-loader">${t('open_subgroup_load')}</div>`;
-    if(!collapsed && !items.length)setTimeout(()=>loadSubgroupPage(typeKey,sk,true),0);
-    return `<section class="item-subgroup${collapsed?' collapsed':''}" data-type-key="${esc(typeKey)}" data-subgroup-key="${esc(sk)}"><button type="button" class="item-subgroup-head" onclick="toggleSubgroup(this)"><span class="item-subgroup-title">↳ ${esc(g.label)}</span><span class="item-group-side"><span class="item-group-count">${total}</span><span class="item-subgroup-arrow">⌄</span></span></button><div class="item-subgroup-body">${body}</div></section>`;
+  const hasIssueNumber=typeById(typeKey)?.fields.some(
+    field=>field.active && ['numero','number'].includes(field.label.trim().toLowerCase())
+  );
+  return subs.map(g=>{
+    const sk=String(g.subgroup_key);
+    const ck=subgroupCacheKey(typeKey,sk);
+    const items=S.subgroupItems[ck];
+    const filter=S.subgroupFilters[ck];
+    const total=Number(g.item_count||0);
+    const collapsed=isSubgroupCollapsed(typeKey,sk);
+    if(!collapsed && items===undefined) setTimeout(()=>loadSubgroupPage(typeKey,sk,true),0);
+
+    const issueSearch=hasIssueNumber ? `
+      <form class="subgroup-issue-filter" onsubmit="filterSubgroupIssues(event)">
+        <input type="search" name="issue_number" value="${esc(filter?.issue||'')}"
+               enterkeyhint="search" aria-label="${esc(t('issue_number_in_collection'))}"
+               placeholder="${esc(t('issue_number_in_collection'))}">
+        <button type="submit" class="secondary">${t('find_issue')}</button>
+        ${filter ? `<button type="button" class="secondary" onclick="filterSubgroupIssues(event,true)">${t('show_all_issues')}</button>` : ''}
+      </form>` : '';
+
+    let results;
+    if(items===undefined) results=`<div class="inventory-loader">${t('open_subgroup_load')}</div>`;
+    else if(!items.length) results=`<div class="empty" role="status">${t(filter?'no_matching_issue':'no_items')}</div>`;
+    else results=items.map(renderItemRow).join('')+renderSubgroupLoadMore(typeKey,sk,items.length,filter?.total ?? total);
+
+    return `<section class="item-subgroup${collapsed?' collapsed':''}" data-type-key="${esc(typeKey)}" data-subgroup-key="${esc(sk)}"><button type="button" class="item-subgroup-head" onclick="toggleSubgroup(this)"><span class="item-subgroup-title">↳ ${esc(g.label)}</span><span class="item-group-side"><span class="item-group-count">${total}</span><span class="item-subgroup-arrow">⌄</span></span></button><div class="item-subgroup-body">${issueSearch}${results}</div></section>`;
   }).join('');
 }
 
@@ -1162,10 +1219,16 @@ function collectCustom(boxId){
 }
 
 async function createItem(){
+  const saveButton=$('createItemBtn');
+  if(saveButton.disabled) return;
+  saveButton.disabled=true;
+
+  const typeId=$('aType').value;
+  let data;
   try{
-    const data=await api('api/items',{method:'POST',body:JSON.stringify({
+    data=await api('api/items',{method:'POST',body:JSON.stringify({
       name:$('aName').value,
-      item_type_id:$('aType').value||null,
+      item_type_id:typeId||null,
       quantity:$('aQty').value,
       environment:$('aEnv').value,
       environment_id:$('aEnv').selectedOptions[0]?.dataset.environmentId || null,
@@ -1178,14 +1241,47 @@ async function createItem(){
       tags:$('aTags').value,
       custom_values:collectCustom('customAdd')
     })});
+  }catch(e){
+    alert(e.message);
+    saveButton.disabled=false;
+    return;
+  }
+
+  try{
     ['aName','aEnv','aFurn','aShelf','aCont','aCode','aDesc','aNotes','aTags'].forEach(id=>$(id).value='');
     $('aQty').value=1;
-    await load();
-  setNewItemCollapsed(true);
-    editItem(data.id);
-    const photoBtn=document.querySelector('#editDlg .tabbtn[data-tab="photos"]');
-    if(photoBtn) photoBtn.click();
-  }catch(e){alert(e.message);}
+    renderCustom('add');
+
+    const dialog=$('itemSavedDlg');
+    dialog.returnValue='inventory';
+    const closed=new Promise(resolve=>{
+      dialog.addEventListener('close',()=>resolve(dialog.returnValue),{once:true});
+    });
+    dialog.showModal();
+    const choice=await closed;
+    const another=choice==='another';
+
+    setNewItemCollapsed(!another);
+    if(another) sidebarShowView('newItemView',1);
+    else sidebarGoInventory();
+    try{
+      await load();
+    }catch(e){
+      alert(tf('saved_refresh_failed',{error:e.message}));
+    }
+
+    if(another){
+      if(typeById(typeId)) $('aType').value=typeId;
+      renderCustom('add');
+      showTab('add','general',document.querySelector('#newItemPanel .tabbtn'));
+      $('aName').focus();
+    }else if(choice==='photos'){
+      await editItem(data.id);
+      if(editingItem===data.id) document.querySelector('#editDlg .tabbtn[data-tab="photos"]').click();
+    }
+  }finally{
+    saveButton.disabled=false;
+  }
 }
 
 function addPreviewRow(rows,label,value){
