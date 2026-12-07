@@ -1218,10 +1218,33 @@ function collectCustom(boxId){
   return out;
 }
 
+const newItemFields=['aName','aEnv','aFurn','aShelf','aCont','aCode','aDesc','aNotes','aTags'];
+
+function resetNewItemForm(){
+  newItemFields.forEach(id=>$(id).value='');
+  $('aQty').value=1;
+  renderCustom('add');
+}
+
+function cancelNewItem(){
+  if($('createItemBtn').disabled) return;
+  const hasDraft=newItemFields.some(id=>$(id).value.trim()) ||
+    Number($('aQty').value || 1)!==1 ||
+    Object.values(collectCustom('customAdd')).some(value=>String(value).trim());
+  if(hasDraft && !confirm(t('discard_new_item_confirm'))) return;
+
+  resetNewItemForm();
+  showTab('add','general',document.querySelector('#newItemPanel .tabbtn'));
+  setNewItemCollapsed(true);
+  sidebarGoInventory();
+}
+
 async function createItem(){
   const saveButton=$('createItemBtn');
   if(saveButton.disabled) return;
+  const cancelButton=$('cancelNewItemBtn');
   saveButton.disabled=true;
+  cancelButton.disabled=true;
 
   const typeId=$('aType').value;
   let data;
@@ -1244,13 +1267,12 @@ async function createItem(){
   }catch(e){
     alert(e.message);
     saveButton.disabled=false;
+    cancelButton.disabled=false;
     return;
   }
 
   try{
-    ['aName','aEnv','aFurn','aShelf','aCont','aCode','aDesc','aNotes','aTags'].forEach(id=>$(id).value='');
-    $('aQty').value=1;
-    renderCustom('add');
+    resetNewItemForm();
 
     const dialog=$('itemSavedDlg');
     dialog.returnValue='inventory';
@@ -1281,6 +1303,7 @@ async function createItem(){
     }
   }finally{
     saveButton.disabled=false;
+    cancelButton.disabled=false;
   }
 }
 

@@ -1,4 +1,4 @@
-# 🏠 Inventario Casa v2.5.6
+# 🏠 Inventario Casa v2.5.7
 
 🇮🇹 **Italiano** | 🇬🇧 [English](README_EN.md)
 
@@ -168,6 +168,11 @@ Non utilizza:
 Le operazioni vengono eseguite quando richieste dall'utente.
 
 ## 📋 Cronologia delle versioni
+
+### 2.5.7 — Annulla nel nuovo elemento
+
+- Aggiunto il pulsante **Annulla** accanto a **Salva elemento**.
+- Un modulo vuoto si chiude subito. Se contiene dati, l’app chiede conferma prima di scartarli.
 
 ### 2.5.6 — Salvataggio e ricerca per numero
 

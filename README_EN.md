@@ -1,4 +1,4 @@
-# 🏠 Inventario Casa v2.5.6
+# 🏠 Inventario Casa v2.5.7
 
 🇮🇹 [Italiano](README.md) | 🇬🇧 **English**
 
@@ -162,6 +162,11 @@ It does not use:
 Operations are performed when requested by the user.
 
 ## 📋 Version history
+
+### 2.5.7 — Cancel on the new item form
+
+- Added a **Cancel** button next to **Save item**.
+- An empty form closes immediately. When the form contains data, the app asks for confirmation before discarding it.
 
 ### 2.5.6 — Save flow and issue search
 

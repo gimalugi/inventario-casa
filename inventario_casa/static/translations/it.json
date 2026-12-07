@@ -118,6 +118,7 @@
   "restore_failed": "Ripristino non riuscito:",
   "selected_backup_kept": "Il backup selezionato non viene eliminato.",
   "save_item": "Salva elemento",
+  "discard_new_item_confirm": "Vuoi scartare i dati inseriti e tornare all’inventario?",
   "group_by": "Raggruppa",
   "type": "Tipologia",
   "per_page_50": "50 per volta",

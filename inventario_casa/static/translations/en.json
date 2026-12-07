@@ -118,6 +118,7 @@
   "restore_failed": "Restore failed:",
   "selected_backup_kept": "The selected backup will not be deleted.",
   "save_item": "Save item",
+  "discard_new_item_confirm": "Discard the details you entered and return to the inventory?",
   "group_by": "Group by",
   "type": "Type",
   "add": "Add",

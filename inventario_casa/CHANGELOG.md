@@ -1,3 +1,15 @@
+## 2.5.7
+
+### Italiano
+
+- Aggiunto il pulsante **Annulla** accanto a **Salva elemento**.
+- Un modulo vuoto si chiude subito. Se contiene dati, l’app chiede conferma prima di scartarli.
+
+### English
+
+- Added a **Cancel** button next to **Save item**.
+- An empty form closes immediately. When the form contains data, the app asks for confirmation before discarding it.
+
 ## 2.5.6
 
 ### Italiano
